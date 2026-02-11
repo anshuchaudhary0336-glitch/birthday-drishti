@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise for Drishti</title>
+    <style>
+        body { margin: 0; background: #000; color: white; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+        
+        .card { position: relative; z-index: 10; text-align: center; padding: 40px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); width: 300px; }
+        
+        /* Screens */
+        #login-screen, #message-screen { display: block; }
+        #message-screen { display: none; }
+
+        input { width: 80%; padding: 10px; margin: 10px 0; border-radius: 5px; border: none; }
+        button { background: #ff4d6d; color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { transform: scale(1.05); background: #ff758c; }
+        .name { color: #ff4d6d; text-shadow: 0 0 10px #ff4d6d; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworks"></canvas>
+
+    <div class="card" id="login-screen">
+        <h3>User Login</h3>
+        <p>Enter name to unlock surprise:</p>
+        <input type="text" id="nameInput" placeholder="Enter 'Drishti'">
+        <br>
+        <button onclick="checkLogin()">Let's Go! 🚀</button>
+    </div>
+
+    <div class="card" id="message-screen">
+        <h1>Happy Birthday, <span class="name">Drishti</span>! 🎂</h1>
+        <p>You're the best! May your day be filled with magic and joy. ✨</p>
+        <p>❤️🎈🎉</p>
+    </div>
+
+    <script>
+        // Login Logic
+        function checkLogin() {
+            const val = document.getElementById('nameInput').value.trim();
+            if(val.toLowerCase() === "drishti") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('message-screen').style.display = 'block';
+                startFireworks();
+            } else {
+                alert("Only Drishti can enter! 😉");
+            }
+        }
+
+        // Fireworks Logic
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startFireworks() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            animate();
+            setInterval(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height * 0.5;
+                const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                for(let i=0; i<80; i++) particles.push(new Particle(x, y, color));
+            }, 600);
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.vel = { x: (Math.random()-0.5)*8, y: (Math.random()-0.5)*8 };
+                this.alpha = 1;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+                ctx.fillStyle = this.color; ctx.fill();
+            }
+            update() {
+                this.x += this.vel.x; this.y += this.vel.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0,0,canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                if(p.alpha > 0) { p.update(); p.draw(); }
+                else particles.splice(i, 1);
+            });
+        }
+    </script>
+</body>
+</html>
